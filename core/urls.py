@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path('denuncias/', views.nova_denuncia),
     path('denuncias/<str:protocolo>/', views.consultar_denuncia),
+    path('fotos/<uuid:id>/', views.ver_foto),
     path('auth/login/', views.login),
     path('triagem/denuncias/', views.fila),
     path('triagem/denuncias/<int:id>/', views.detalhe),

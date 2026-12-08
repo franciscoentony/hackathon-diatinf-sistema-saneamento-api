@@ -24,9 +24,21 @@ Para usar o token no Swagger: botão **Authorize**, campo `tokenAuth`, valor `To
 docker compose exec api python manage.py test      # testes
 docker compose exec api python manage.py popular   # recria o que faltar dos exemplos
 docker compose down                                # para
-docker compose down -v                             # para e apaga o banco (as fotos ficam em media/)
+docker compose down -v                             # para e apaga o banco
 ```
 
 A API usa a porta **8001** no computador (8000 dentro do container). O proxy do front aponta para `http://localhost:8001`.
 
-Configuração de demonstração: `DEBUG` ligado e senhas simples. Não usar em produção.
+## Deploy no Render
+
+O `render.yaml` cria o banco e a API; o `build.sh` instala, migra e roda o `popular`. As fotos ficam no PostgreSQL e saem por `/api/v1/fotos/<id>/`.
+
+| Variável | Padrão local | No Render |
+| --- | --- | --- |
+| `DATABASE_URL` | Postgres do compose | ligada ao banco pelo `render.yaml` |
+| `SECRET_KEY` | chave de desenvolvimento | gerada pelo Render |
+| `DEBUG` | `True` | `False` |
+| `CORS_ORIGINS` | `http://localhost:5173` | `https://franciscoentony.github.io` |
+| `TRIAGEM_SENHA` | `triagem123` | definida no painel |
+
+Localmente a configuração é de demonstração: `DEBUG` ligado e senhas simples. Não usar em produção.

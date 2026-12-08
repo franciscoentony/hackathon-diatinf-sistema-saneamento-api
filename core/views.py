@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.http import HttpResponse
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, authentication_classes, parser_classes, permission_classes
@@ -8,7 +9,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import STATUS, Denuncia, HistoricoStatus
+from .models import STATUS, Denuncia, Foto, HistoricoStatus
 from .serializers import (
     DenunciaDetalheSerializer, DenunciaListaSerializer, DenunciaPublicaSerializer,
     DescartarSerializer, EncaminharSerializer, FilaSerializer, LoginSerializer,
@@ -44,6 +45,18 @@ def nova_denuncia(request):
 def consultar_denuncia(request, protocolo):
     denuncia = buscar(Denuncia.objects, protocolo=protocolo.upper())
     return Response(DenunciaPublicaSerializer(denuncia).data)
+
+
+@extend_schema(responses={(200, 'image/jpeg'): bytes})
+@api_view(['GET'])
+@authentication_classes([])
+def ver_foto(request, id):
+    foto = Foto.objects.filter(id=id).first()
+    if foto is None:
+        raise NotFound('Foto não encontrada.')
+    resposta = HttpResponse(bytes(foto.dados), content_type='image/jpeg')
+    resposta['Cache-Control'] = 'max-age=86400'  # a foto nunca muda
+    return resposta
 
 
 # ---------- login da triagem ----------

@@ -52,7 +52,7 @@ class HistoricoSerializer(serializers.ModelSerializer):
 
 class DenunciaPublicaSerializer(serializers.ModelSerializer):
     # nunca incluir prioridade nem usuário aqui
-    foto = serializers.CharField(source='foto.url')
+    foto = serializers.CharField(source='foto_url')
     historico = HistoricoSerializer(many=True)
 
     class Meta:
@@ -62,7 +62,7 @@ class DenunciaPublicaSerializer(serializers.ModelSerializer):
 
 
 class DenunciaListaSerializer(serializers.ModelSerializer):
-    foto = serializers.CharField(source='foto.url')
+    foto = serializers.CharField(source='foto_url')
 
     class Meta:
         model = Denuncia

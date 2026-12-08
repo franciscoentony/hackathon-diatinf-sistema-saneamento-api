@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,14 +22,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-0y!wdegej4154db)x-eptrtny+(5b#poa*i9hec@&+y4!2%z4!'
+# Em produção (Render) tudo vem de variáveis de ambiente; sem elas, vale o padrão local.
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-somente-para-desenvolvimento-local')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 # O site passa pelo proxy do Vite e por um túnel na demonstração
 ALLOWED_HOSTS = ['*']
+
+# O Render recebe em https e repassa para a aplicação
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -48,6 +52,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -80,15 +85,11 @@ WSGI_APPLICATION = 'api.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# Local: o Postgres do docker-compose. Render: DATABASE_URL.
+BANCO_LOCAL = f"postgres://denuncias:denuncias@{os.environ.get('DB_HOST', 'localhost')}:5432/denuncias"
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'denuncias',
-        'USER': 'denuncias',
-        'PASSWORD': 'denuncias',
-        'HOST': os.environ.get('DB_HOST', 'localhost'),
-        'PORT': '5432',
-    }
+    'default': dj_database_url.config(default=BANCO_LOCAL),
 }
 
 
@@ -128,9 +129,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-# Fotos enviadas pelos moradores
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+# Arquivos do admin, servidos pelo whitenoise (as fotos ficam no banco)
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # API
@@ -150,7 +150,8 @@ SPECTACULAR_SETTINGS = {
     },
 }
 
-CORS_ALLOWED_ORIGINS = ['http://localhost:5173']
+# Endereços do front, separados por vírgula
+CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ORIGINS', 'http://localhost:5173').split(',')
 
 
 # Email

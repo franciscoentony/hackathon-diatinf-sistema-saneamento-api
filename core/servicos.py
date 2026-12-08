@@ -1,13 +1,11 @@
 # Criação da denúncia, usada pela API e pelo comando "popular"
 import random
-import uuid
 from io import BytesIO
 
-from django.core.files.base import ContentFile
 from django.db import transaction
 from PIL import Image, ImageOps
 
-from .models import Denuncia, HistoricoStatus
+from .models import Denuncia, Foto, HistoricoStatus
 from .prioridade import calcular_prioridade
 
 
@@ -20,8 +18,7 @@ def limpar_foto(arquivo):
     imagem.info.clear()
     saida = BytesIO()
     imagem.save(saida, format='JPEG', quality=85)
-    # nome aleatório: o nome original do arquivo também pode identificar alguém
-    return ContentFile(saida.getvalue(), name=f'{uuid.uuid4().hex}.jpg')
+    return saida.getvalue()  # o nome original do arquivo não é guardado
 
 
 def gerar_protocolo():
@@ -37,7 +34,7 @@ def criar_denuncia(foto, latitude, longitude, categoria, municipio, descricao=''
     longitude = round(longitude, 6)
     denuncia = Denuncia.objects.create(
         protocolo=gerar_protocolo(),
-        foto=limpar_foto(foto),
+        foto=Foto.objects.create(dados=limpar_foto(foto)),
         latitude=latitude,
         longitude=longitude,
         categoria=categoria,

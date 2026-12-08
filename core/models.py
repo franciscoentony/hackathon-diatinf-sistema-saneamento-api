@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.models import User
 from django.db import models
 
@@ -34,10 +36,17 @@ MUNICIPIOS = [
 ]
 
 
+# A foto fica no banco porque o disco do Render gratuito é apagado a cada reinício.
+# Tabela separada para a fila não carregar os bytes; id aleatório para não dar para adivinhar.
+class Foto(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    dados = models.BinaryField()
+
+
 # Denúncia anônima: nenhum campo identifica o morador
 class Denuncia(models.Model):
     protocolo = models.CharField(max_length=7, unique=True)
-    foto = models.ImageField(upload_to='denuncias/')
+    foto = models.ForeignKey(Foto, on_delete=models.PROTECT)
     latitude = models.FloatField()
     longitude = models.FloatField()
     categoria = models.CharField(max_length=20, choices=CATEGORIAS)
@@ -52,6 +61,10 @@ class Denuncia(models.Model):
 
     def __str__(self):
         return self.protocolo
+
+    @property
+    def foto_url(self):
+        return f'/api/v1/fotos/{self.foto_id}/'
 
 
 class HistoricoStatus(models.Model):

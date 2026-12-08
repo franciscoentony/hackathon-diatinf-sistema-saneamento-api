@@ -1,17 +1,11 @@
-import shutil
-import tempfile
 from io import BytesIO
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
 from PIL import Image
 from rest_framework.test import APITestCase
 
 from .models import Denuncia
-
-PASTA_TESTE = tempfile.mkdtemp()
-
 
 def foto_com_exif():
     imagem = Image.new('RGB', (50, 50), 'blue')
@@ -22,13 +16,7 @@ def foto_com_exif():
     return SimpleUploadedFile('minha-foto.jpg', arquivo.getvalue(), content_type='image/jpeg')
 
 
-@override_settings(MEDIA_ROOT=PASTA_TESTE)
 class DenunciaTest(APITestCase):
-    @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        shutil.rmtree(PASTA_TESTE, ignore_errors=True)
-
     def criar(self, categoria='ESGOTO', municipio='Ceará-Mirim'):
         resposta = self.client.post('/api/v1/denuncias/', {
             'foto': foto_com_exif(),
@@ -62,8 +50,10 @@ class DenunciaTest(APITestCase):
 
     def test_foto_sem_exif(self):
         denuncia = self.criar()
-        self.assertEqual(len(Image.open(denuncia.foto.path).getexif()), 0)
-        self.assertNotIn('minha-foto', denuncia.foto.name)
+        resposta = self.client.get(denuncia.foto_url)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta['Content-Type'], 'image/jpeg')
+        self.assertEqual(len(Image.open(BytesIO(resposta.content)).getexif()), 0)
 
     def test_consulta_publica_nao_mostra_prioridade(self):
         denuncia = self.criar()
@@ -71,7 +61,7 @@ class DenunciaTest(APITestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertNotIn('prioridade', resposta.data)
         self.assertNotIn('usuario', resposta.data['historico'][0])
-        self.assertTrue(resposta.data['foto'].startswith('/media/'))
+        self.assertTrue(resposta.data['foto'].startswith('/api/v1/fotos/'))
 
     def test_triagem_sem_token(self):
         self.assertEqual(self.client.get('/api/v1/triagem/denuncias/').status_code, 401)

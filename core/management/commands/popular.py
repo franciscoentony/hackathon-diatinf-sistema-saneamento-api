@@ -1,3 +1,4 @@
+import os
 from io import BytesIO
 
 from django.contrib.auth.models import User
@@ -30,9 +31,12 @@ class Command(BaseCommand):
     help = 'Cria o usuário da triagem e 5 denúncias de exemplo (pode rodar várias vezes).'
 
     def handle(self, *args, **options):
-        if not User.objects.filter(username='triagem@exemplo.com').exists():
-            User.objects.create_user('triagem@exemplo.com', 'triagem@exemplo.com', 'triagem123')
-            self.stdout.write('Usuário triagem@exemplo.com criado.')
+        email = 'triagem@exemplo.com'
+        usuario, _ = User.objects.get_or_create(username=email, defaults={'email': email})
+        # sempre atualiza, para uma troca de TRIAGEM_SENHA valer no próximo deploy
+        usuario.set_password(os.environ.get('TRIAGEM_SENHA') or 'triagem123')
+        usuario.save()
+        self.stdout.write(f'Usuário {email} pronto.')
 
         if Denuncia.objects.filter(descricao__startswith='Exemplo').exists():
             self.stdout.write('Denúncias de exemplo já existem.')
