@@ -17,6 +17,11 @@ services:
     command: sh -c "python manage.py migrate && python manage.py popular && python manage.py runserver 0.0.0.0:8000"
     environment:
       DB_HOST: db
+      # e-mail para a equipe: vazio = só imprime no terminal
+      EMAILS_EQUIPE: ${EMAILS_EQUIPE:-}
+      EMAIL_REMETENTE: ${EMAIL_REMETENTE:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      SITE_URL: ${SITE_URL:-http://localhost:5173}
     ports:
       - "8001:8000"
     volumes:

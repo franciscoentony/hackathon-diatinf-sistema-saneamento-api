@@ -26,10 +26,14 @@ def contar_vizinhas(latitude, longitude):
     return total
 
 
-def calcular_prioridade(categoria, municipio, latitude, longitude):
-    """Chamar antes de salvar a denúncia, para ela não contar a si mesma."""
+def calcular_prioridade(categoria, municipio, vizinhas):
     g = GRAVIDADE[categoria]
     p = PONTO_CRITICO.get(municipio, 0)
     v = 0  # vulnerabilidade (zona rural): fora do MVP
-    r = min(contar_vizinhas(latitude, longitude), 3) / 3
+    r = min(vizinhas, 3) / 3
     return round(100 * (0.40 * g + 0.25 * p + 0.20 * v + 0.15 * r))
+
+
+def eh_critica(prioridade, vizinhas):
+    """Proposta técnica, a validar: prioridade alta ou foco repetido."""
+    return prioridade >= 60 or vizinhas >= 3

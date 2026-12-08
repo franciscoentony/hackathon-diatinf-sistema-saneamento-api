@@ -56,6 +56,7 @@ class Denuncia(models.Model):
     orgao = models.CharField(max_length=20, choices=ORGAOS, null=True, blank=True)
     motivo_descarte = models.TextField(blank=True)
     prioridade = models.IntegerField(default=0)
+    critica = models.BooleanField(default=False)  # definida ao criar
     criada_em = models.DateTimeField(auto_now_add=True)
     atualizada_em = models.DateTimeField(auto_now=True)
 
@@ -78,3 +79,17 @@ class HistoricoStatus(models.Model):
 
     class Meta:
         ordering = ['criado_em', 'id']
+
+
+# Dados de órgãos oficiais, importados por planilha pela triagem
+# TODO: ajustar as colunas à planilha oficial quando ela chegar
+class DadoOficial(models.Model):
+    municipio = models.CharField(max_length=100)
+    indicador = models.CharField(max_length=200)
+    valor = models.FloatField()
+    ano = models.IntegerField()
+    arquivo = models.CharField(max_length=200)  # de qual planilha veio
+
+    class Meta:
+        ordering = ['indicador', 'municipio', 'ano']
+        constraints = [models.UniqueConstraint(fields=['municipio', 'indicador', 'ano'], name='dado_unico')]

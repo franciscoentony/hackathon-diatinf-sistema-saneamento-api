@@ -1,8 +1,9 @@
 from rest_framework import serializers
 
-from .models import CATEGORIAS, MUNICIPIOS, ORGAOS, Denuncia, HistoricoStatus
+from .models import CATEGORIAS, MUNICIPIOS, ORGAOS, DadoOficial, Denuncia, HistoricoStatus
 
 TAMANHO_MAXIMO = 5 * 1024 * 1024  # 5 MB
+TAMANHO_MAXIMO_PLANILHA = 2 * 1024 * 1024  # 2 MB
 
 
 # ---------- entrada ----------
@@ -88,3 +89,47 @@ class ContagemSerializer(serializers.Serializer):
 class FilaSerializer(serializers.Serializer):
     contagem = ContagemSerializer()
     resultados = DenunciaListaSerializer(many=True)
+
+
+class TotalSerializer(serializers.Serializer):
+    nome = serializers.CharField()
+    total = serializers.IntegerField()
+
+
+class IndicadoresSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    validadas_pct = serializers.FloatField(allow_null=True)
+    resolvidas_pct = serializers.FloatField(allow_null=True)
+    dias_uteis_primeira_resposta = serializers.FloatField(allow_null=True)
+    municipios_com_denuncia = serializers.IntegerField()
+    criticas_abertas = serializers.IntegerField()
+    por_status = TotalSerializer(many=True)
+    por_categoria = TotalSerializer(many=True)
+    por_municipio = TotalSerializer(many=True)
+    por_dia = TotalSerializer(many=True)
+    pontos = serializers.ListField(child=serializers.ListField(child=serializers.FloatField()))
+
+
+class ImportarSerializer(serializers.Serializer):
+    arquivo = serializers.FileField()
+
+    def validate_arquivo(self, arquivo):
+        if arquivo.size > TAMANHO_MAXIMO_PLANILHA:
+            raise serializers.ValidationError('A planilha deve ter no máximo 2 MB.')
+        return arquivo
+
+
+class ErroLinhaSerializer(serializers.Serializer):
+    linha = serializers.IntegerField()
+    mensagem = serializers.CharField()
+
+
+class ResultadoImportacaoSerializer(serializers.Serializer):
+    importadas = serializers.IntegerField()
+    erros = ErroLinhaSerializer(many=True)
+
+
+class DadoOficialSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DadoOficial
+        fields = ['id', 'municipio', 'indicador', 'valor', 'ano', 'arquivo']

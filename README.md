@@ -18,6 +18,20 @@ Na subida, as tabelas são criadas e o comando `popular` cria o login da triagem
 
 Para usar o token no Swagger: botão **Authorize**, campo `tokenAuth`, valor `Token <token>`.
 
+## Painel da triagem (com token)
+
+| Rota em `/api/v1/triagem/` | Faz |
+| --- | --- |
+| `GET indicadores/` | métricas, contagens e pontos do mapa de calor |
+| `GET exportar/` | `denuncias.xlsx` (abas "Denúncias" e "Histórico", sem fotos e sem usuário) |
+| `GET modelo-planilha/` | `modelo.xlsx` só com o cabeçalho |
+| `POST importar/` | planilha `.xlsx` ou `.csv` no campo `arquivo` (máx. 2 MB) |
+| `GET dados-oficiais/` | dados já importados |
+
+Colunas da planilha (modelo provisório): `municipio`, `indicador`, `valor`, `ano`. Importar de novo o mesmo município, indicador e ano atualiza o valor.
+
+**E-mail para a equipe:** enviado pela API da Brevo quando o morador cria uma denúncia (`[CRÍTICA]` no assunto se a prioridade for 60 ou mais, ou houver 3 outras num raio de 500 m em 30 dias). Sem as variáveis, o texto só aparece em `docker compose logs api`. No Docker, as variáveis podem ir num arquivo `.env` (fora do git).
+
 ## Comandos úteis
 
 ```bash
@@ -40,5 +54,9 @@ O `render.yaml` cria o banco e a API; o `build.sh` instala, migra e roda o `popu
 | `DEBUG` | `True` | `False` |
 | `CORS_ORIGINS` | `http://localhost:5173` | `https://franciscoentony.github.io` |
 | `TRIAGEM_SENHA` | `triagem123` | definida no painel |
+| `EMAILS_EQUIPE` | vazio | e-mails da equipe, separados por vírgula |
+| `EMAIL_REMETENTE` | vazio | remetente verificado na Brevo |
+| `BREVO_API_KEY` | vazio | chave da API da Brevo |
+| `SITE_URL` | `http://localhost:5173` | endereço do front |
 
 Localmente a configuração é de demonstração: `DEBUG` ligado e senhas simples. Não usar em produção.

@@ -9,6 +9,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from .aviso import avisar_equipe
 from .models import STATUS, Denuncia, Foto, HistoricoStatus
 from .serializers import (
     DenunciaDetalheSerializer, DenunciaListaSerializer, DenunciaPublicaSerializer,
@@ -36,6 +37,7 @@ def nova_denuncia(request):
     dados = NovaDenunciaSerializer(data=request.data)
     dados.is_valid(raise_exception=True)
     denuncia = criar_denuncia(**dados.validated_data)
+    avisar_equipe(denuncia)  # só aqui: o comando popular não envia e-mail
     return Response({'protocolo': denuncia.protocolo}, status=201)
 
 

@@ -6,7 +6,7 @@ from django.db import transaction
 from PIL import Image, ImageOps
 
 from .models import Denuncia, Foto, HistoricoStatus
-from .prioridade import calcular_prioridade
+from .prioridade import calcular_prioridade, contar_vizinhas, eh_critica
 
 
 def limpar_foto(arquivo):
@@ -32,6 +32,9 @@ def gerar_protocolo():
 def criar_denuncia(foto, latitude, longitude, categoria, municipio, descricao=''):
     latitude = round(latitude, 6)
     longitude = round(longitude, 6)
+    # conta antes de salvar, para a denúncia não contar a si mesma
+    vizinhas = contar_vizinhas(latitude, longitude)
+    prioridade = calcular_prioridade(categoria, municipio, vizinhas)
     denuncia = Denuncia.objects.create(
         protocolo=gerar_protocolo(),
         foto=Foto.objects.create(dados=limpar_foto(foto)),
@@ -40,7 +43,8 @@ def criar_denuncia(foto, latitude, longitude, categoria, municipio, descricao=''
         categoria=categoria,
         municipio=municipio,
         descricao=descricao,
-        prioridade=calcular_prioridade(categoria, municipio, latitude, longitude),
+        prioridade=prioridade,
+        critica=eh_critica(prioridade, vizinhas),
     )
     HistoricoStatus.objects.create(denuncia=denuncia, status='PENDENTE')
     return denuncia

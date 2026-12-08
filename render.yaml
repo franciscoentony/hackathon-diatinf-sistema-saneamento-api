@@ -24,3 +24,12 @@ services:
         value: https://franciscoentony.github.io
       - key: TRIAGEM_SENHA
         sync: false
+      # e-mail para a equipe (sem a chave, o aviso só aparece no log)
+      - key: EMAILS_EQUIPE
+        sync: false
+      - key: EMAIL_REMETENTE
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SITE_URL
+        value: https://franciscoentony.github.io/hackathon-diatinf-sistema-saneamento-front/
